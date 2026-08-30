@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>World Clock 🌎</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 35px 20px 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 36px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin-top: 8px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.clock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.clock {
+  background: #1e293b;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+.city {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.country {
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.time {
+  font-size: 36px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+.date {
+  color: #cbd5e1;
+  margin-top: 6px;
+}
+
+.daynight {
+  margin-top: 12px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌎 World Clock</h1>
+  <div class="subtitle">世界中の現在時刻</div>
+</header>
+
+<div class="container">
+
+<input
+  id="search"
+  class="search"
+  type="text"
+  placeholder="都市を検索..."
+>
+
+<div id="clocks" class="clock-grid"></div>
+
+</div>
+
+<script>
+
+const cities = [
+  { city: "東京", country: "🇯🇵 日本", zone: "Asia/Tokyo" },
+  { city: "ソウル", country: "🇰🇷 韓国", zone: "Asia/Seoul" },
+  { city: "北京", country: "🇨🇳 中国", zone: "Asia/Shanghai" },
+  { city: "シンガポール", country: "🇸🇬 シンガポール", zone: "Asia/Singapore" },
+  { city: "バンコク", country: "🇹🇭 タイ", zone: "Asia/Bangkok" },
+
+  { city: "ロンドン", country: "🇬🇧 イギリス", zone: "Europe/London" },
+  { city: "パリ", country: "🇫🇷 フランス", zone: "Europe/Paris" },
+  { city: "ベルリン", country: "🇩🇪 ドイツ", zone: "Europe/Berlin" },
+  { city: "モスクワ", country: "🇷🇺 ロシア", zone: "Europe/Moscow" },
+
+  { city: "ニューヨーク", country: "🇺🇸 アメリカ", zone: "America/New_York" },
+  { city: "ロサンゼルス", country: "🇺🇸 アメリカ", zone: "America/Los_Angeles" },
+  { city: "シカゴ", country: "🇺🇸 アメリカ", zone: "America/Chicago" },
+  { city: "トロント", country: "🇨🇦 カナダ", zone: "America/Toronto" },
+
+  { city: "シドニー", country: "🇦🇺 オーストラリア", zone: "Australia/Sydney" },
+  { city: "メルボルン", country: "🇦🇺 オーストラリア", zone: "Australia/Melbourne" },
+  { city: "オークランド", country: "🇳🇿 ニュージーランド", zone: "Pacific/Auckland" }
+];
+
+const clocks = document.getElementById("clocks");
+const search = document.getElementById("search");
+
+function updateClocks() {
+
+  const keyword = search.value.toLowerCase();
+
+  clocks.innerHTML = "";
+
+  cities
+    .filter(item =>
+      item.city.toLowerCase().includes(keyword) ||
+      item.country.toLowerCase().includes(keyword)
+    )
+    .forEach(item => {
+
+      const now = new Date();
+
+      const time = new Intl.DateTimeFormat("ja-JP", {
+        timeZone: item.zone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+
+      const date = new Intl.DateTimeFormat("ja-JP", {
+        timeZone: item.zone,
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+      }).format(now);
+
+      const hour = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: item.zone,
+          hour: "numeric",
+          hour12: false
+        }).format(now)
+      );
+
+      const daynight =
+        hour >= 6 && hour < 18
+          ? "☀️ 昼"
+          : "🌙 夜";
+
+      const card = document.createElement("div");
+
+      card.className = "clock";
+
+      card.innerHTML = `
+        <div class="city">${item.city}</div>
+        <div class="country">${item.country}</div>
+        <div class="time">${time}</div>
+        <div class="date">${date}</div>
+        <div class="daynight">${daynight}</div>
+      `;
+
+      clocks.appendChild(card);
+    });
+}
+
+search.addEventListener("input", updateClocks);
+
+updateClocks();
+
+setInterval(updateClocks, 1000);
+
+</script>
+
+</body>
+</html>
